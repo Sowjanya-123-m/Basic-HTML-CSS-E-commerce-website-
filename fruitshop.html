@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fruit Shop</title>
+  <link rel="stylesheet" href="fruitshop.css" />
+</head>
+<body>
+
+  <h1>Fruit Shop</h1>
+
+  <div class="container ">
+    <div class="card">
+        <img src="E:\fruitshop\tasty-red-apples-isolated-white.jpg" alt="Apple" class="fruit-img">
+      <h3>Apple</h3>
+      <p class="price">₹100 / kg</p>
+      <p>Fresh Himachal apples, juicy and sweet.</p>
+      <button onclick="addToCart('Apple', 100)">Add to Cart</button>
+    </div>
+    <div class="card">
+        <img src="C:\Users\mulam\Downloads\raw-cross-ingredient-studio-citrus.jpg" alt="Orange" class="fruit-img">
+      <h3>Orange</h3>
+      <p class="price">₹80 / kg</p>
+      <p>Citrus delight rich in Vitamin C.</p>
+      <button onclick="addToCart('Orange', 80)">Add to Cart</button>
+    </div>
+    <div class="card">
+         <img src="https://www.shutterstock.com/shutterstock/photos/2522023555/display_1500/stock-photo-pineapple-is-very-useful-and-so-is-its-juice-2522023555.jpg" alt="Pineapple" class="fruit-img">
+      <h3>Pineapple</h3>
+      <p class="price">₹90 / piece</p>
+      <p>Tropical, tangy, and full of flavor.</p>
+      <button onclick="addToCart('Pineapple', 90)">Add to Cart</button>
+    </div>
+    <div class="card">
+         <img src="C:\Users\mulam\Downloads\ai-generated-image-banana.jpg" alt="Banana" class="fruit-img">
+      <h3>Banana</h3>
+      <p class="price">₹40 / dozen</p>
+      <p>Energy-rich ripe bananas from Kerala.</p>
+      <button onclick="addToCart('Banana', 40)">Add to Cart</button>
+    </div>
+    <div class="card">
+      <h3>Dragon Fruit</h3>
+       <img src="C:\Users\mulam\Downloads\view-delicious-dragon-fruit-pitahaya.jpg" alt="Dragon Fruit" class="fruit-img">
+      <p class="price">₹150 / piece</p>
+      <p>Exotic fruit loaded with antioxidants.</p>
+      <button onclick="addToCart('Dragon Fruit', 150)">Add to Cart</button>
+    </div>
+  </div>
+
+  <!-- Cart Section -->
+  <div class="cart">
+    <h2>🛒 Your Cart</h2>
+    <ul id="cart-items"></ul>
+    <div class="total">Total: ₹<span id="total">0</span></div>
+    <div class="delivery" id="delivery-msg"></div>
+    <button id="delivery-btn" onclick="confirmDelivery()">Confirm Delivery</button>
+    <div id="confirmation"></div>
+  </div>
+
+  <script>
+    let cart = JSON.parse(localStorage.getItem('cart')) || {};
+    const cartItems = document.getElementById("cart-items");
+    const totalDisplay = document.getElementById("total");
+    const deliveryMsg = document.getElementById("delivery-msg");
+    const confirmationMsg = document.getElementById("confirmation");
+
+    function updateCartUI() {
+      cartItems.innerHTML = '';
+      let total = 0;
+
+      for (let item in cart) {
+        const { price, quantity } = cart[item];
+        const itemTotal = price * quantity;
+        total += itemTotal;
+
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <span>${item} (x${quantity}) - ₹${itemTotal}</span>
+          <div class="quantity-controls">
+            <button onclick="addToCart('${item}', ${price})">+</button>
+            <button onclick="removeFromCart('${item}')">–</button>
+          </div>
+        `;
+        cartItems.appendChild(li);
+      }
+
+      totalDisplay.textContent = total;
+      deliveryMsg.textContent = total > 0 ? "📦 Delivery in 2–3 days" : "";
+    }
+
+    function saveCart() {
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    function addToCart(itemName, price) {
+      if (cart[itemName]) {
+        cart[itemName].quantity += 1;
+      } else {
+        cart[itemName] = { price: price, quantity: 1 };
+      }
+      saveCart();
+      updateCartUI();
+    }
+
+    function removeFromCart(itemName) {
+      if (cart[itemName]) {
+        cart[itemName].quantity -= 1;
+        if (cart[itemName].quantity <= 0) {
+          delete cart[itemName];
+        }
+        saveCart();
+        updateCartUI();
+      }
+    }
+
+    function confirmDelivery() {
+      if (Object.keys(cart).length === 0) {
+        alert("Your cart is empty. Please add items before confirming delivery.");
+        confirmationMsg.textContent = "";
+      } else {
+        confirmationMsg.textContent = "✅ Order Confirmed! Thank you for shopping.";
+        cart = {};
+        localStorage.removeItem("cart");
+        updateCartUI();
+      }
+    }
+
+    window.onload = updateCartUI;
+  </script>
+
+</body>
+</html>
